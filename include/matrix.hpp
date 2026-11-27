@@ -32,6 +32,9 @@ public:
 	Matrix subtract(const Matrix& other)const;
 	Matrix hadamard(const Matrix& other)const;
 	Matrix scale(float scalar)const;
+
+	// In place: *this += alpha * x. No temporaries (the SGD update is W.add_scaled(dW, -lr)).
+	void add_scaled(const Matrix& x, float alpha);
 	Matrix add_col_vector(const Matrix& col_vector)const;
 	
 	Matrix argmax_cols() const;

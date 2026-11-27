@@ -28,7 +28,7 @@ struct TrainConfig {
 	Activation activation = Activation::ReLU;
 
 	// Labels
-	std::string backend = "cpu_naive";                       // for timing logs
+	std::string backend = "cpu_simd_sse2";   // for timing logs: what the code does, not just "cpu"
 	std::string model_version = "v1";   // default model name = mlp_<sizes>_<activation>_<version>
 
 	std::string default_model_name() const {

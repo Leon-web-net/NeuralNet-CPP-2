@@ -16,15 +16,29 @@ Matrix Matrix::matmul(const Matrix& other)const {
 
 	Matrix result(m, n);
 
-	for (std::size_t i = 0; i < m; ++i) {
-		for (std::size_t j = 0; j < n; ++j) {
-			float sum = 0.0f;
-			for (std::size_t p = 0; p < d; ++p) {
-				sum += (*this)(i, p) * other(p, j);
+	// i-p-j order: the inner loop walks along row p of `other` and row i of
+	// `result`, both contiguous in memory. (i-j-p walked down a column of
+	// `other`, jumping n floats each step and missing cache.)
+	//
+	// Raw row pointers + __restrict: promises the compiler the output row never
+	// overlaps the inputs. Without it, every store through operator() might
+	// have changed `other` or cols_, so MSVC reloads everything and refuses to
+	// vectorise (/Qvec-report:2 reason 1200). With it, the j loop becomes SIMD.
+	const float* __restrict A = data_.data();
+	const float* __restrict Bm = other.data_.data();
+	float* __restrict C = result.data_.data();
+
+	for (std::size_t i = 0; i < m; i++) {
+		float* __restrict c_row = C + i * n;
+		for (std::size_t p = 0; p < d; p++) {
+			const float a = A[i * d + p];
+			const float* __restrict b_row = Bm + p * n;
+			for (std::size_t j = 0; j < n; j++) {
+				c_row[j] += a * b_row[j];
 			}
-			result(i, j) = sum;
 		}
 	}
+
 	return result;
 }
 
@@ -121,6 +135,22 @@ Matrix Matrix::scale(float scalar)const {
 		}
 	}
 	return result;
+}
+
+void Matrix::add_scaled(const Matrix& x, float alpha) {
+	if (rows_ != x.rows_ || cols_ != x.cols_) {
+		throw std::invalid_argument(
+			"add_scaled: (" + std::to_string(rows_) + "x" + std::to_string(cols_) +
+			") += a * (" + std::to_string(x.rows_) + "x" + std::to_string(x.cols_) +
+			") - dimensions don't match");
+	}
+	// Same storage layout, so one flat loop over all elements.
+	float* __restrict dst = data_.data();
+	const float* __restrict src = x.data_.data();
+	const std::size_t count = data_.size();
+	for (std::size_t k = 0; k < count; ++k) {
+		dst[k] += alpha * src[k];
+	}
 }
 
 Matrix Matrix::hadamard(const Matrix& other)const {

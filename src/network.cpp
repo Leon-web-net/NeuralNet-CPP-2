@@ -245,10 +245,10 @@ void Network::update(const std::vector<LayerGrad>& grads, float lr) {
 	}
 
 	for (std::size_t l = 0; l < layers_.size(); ++l) {
-		// W = W -lr·dW
-		layers_[l].weights = layers_[l].weights.subtract(grads[l].dW.scale(lr));
-		// b  = b − lr·db
-		layers_[l].biases = layers_[l].biases.subtract(grads[l].db.scale(lr));
+		// W -= lr·dW and b -= lr·db, in place (no temporary matrices).
+		// Bit-identical to W - (lr·dW): (-lr)·x == -(lr·x) exactly in floating point.
+		layers_[l].weights.add_scaled(grads[l].dW, -lr);
+		layers_[l].biases.add_scaled(grads[l].db, -lr);
 	}
 
 }

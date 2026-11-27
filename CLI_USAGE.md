@@ -172,8 +172,9 @@ Folders are created automatically when first needed.
 
 | Setting | Where | Needs rebuild? |
 |---|---|---|
-| Mode, logging, saving, model name | command-line flags | no |
-| Epochs, batch size, learning rate, decay, split, seeds | `TrainConfig` in `include/config.hpp` | **yes** |
+| Mode, logging, saving, model name | `train`…`predict`, `--no-log`, `--no-save`, `--model NAME` | no |
+| Epochs, batch size, start learning rate, activation | `--epochs N`, `--batch N`, `--lr X`, `--activation relu` (or `sigmoid`) | no |
+| Defaults for the above, plus decay, split, seeds, layer sizes | `TrainConfig` in `include/config.hpp` | **yes** |
 | `backend` label (for benchmark logs) | `TrainConfig` in `include/config.hpp` | **yes** |
 | Logging / saving defaults | `Options` defaults in `include/cli.hpp` | **yes** |
 
@@ -188,3 +189,22 @@ Folders are created automatically when first needed.
 | `load: file has a (AxB) matrix, network expects (CxD)` | Model saved from a different architecture | Use the matching model / layer sizes |
 | `mnist::load: expected 784 pixels ... got 783` | Labelled loader pointed at `test.csv` | Only `predict` reads `test.csv` |
 | Every mode trains | Stale exe from before the CLI was added | `cmake --build` the folder you run from |
+
+---
+
+## 9. Tests and benchmarks
+
+Built alongside `NeuralNet.exe` in the same folder. Run after every change to `matrix.cpp` / `network.cpp`.
+
+| Exe | What it checks | Pass looks like |
+|---|---|---|
+| `test_matmul` | every matmul vs a reference loop, odd + real shapes | `all passed`, exit 0 |
+| `test_grad` | backward() vs finite differences, both activations | `Pass` twice, exit 0 |
+| `test_matrix` | prints small examples (demo, no checks) | — |
+| `bench` | time per phase of one training step + per-op GFLOP/s | — (read the % column) |
+
+Quick timing without touching logs or models:
+
+```
+.\NeuralNet.exe train --no-log --no-save --epochs 2
+```
