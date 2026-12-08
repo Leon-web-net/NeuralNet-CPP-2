@@ -28,7 +28,9 @@ struct TrainConfig {
 	Activation activation = Activation::ReLU;
 
 	// Labels
-	std::string backend = "cpu_simd_sse2";   // for timing logs: what the code does, not just "cpu"
+	// For timing logs. NN_SIMD comes from CMake (NN_ARCH / NN_FMA), so the label
+	// always matches how the code was actually compiled.
+	std::string backend = std::string("cpu_simd_") + NN_SIMD;
 	std::string model_version = "v1";   // default model name = mlp_<sizes>_<activation>_<version>
 
 	std::string default_model_name() const {

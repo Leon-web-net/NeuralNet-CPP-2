@@ -175,7 +175,7 @@ Folders are created automatically when first needed.
 | Mode, logging, saving, model name | `train`…`predict`, `--no-log`, `--no-save`, `--model NAME` | no |
 | Epochs, batch size, start learning rate, activation | `--epochs N`, `--batch N`, `--lr X`, `--activation relu` (or `sigmoid`) | no |
 | Defaults for the above, plus decay, split, seeds, layer sizes | `TrainConfig` in `include/config.hpp` | **yes** |
-| `backend` label (for benchmark logs) | `TrainConfig` in `include/config.hpp` | **yes** |
+| SIMD instruction set, FMA (sets the `backend` log label too) | `cmake -DNN_ARCH=AVX2` (or `SSE2`) `-DNN_FMA=OFF` (or `ON`) `out/build/x64-release` | **yes** (full rebuild) |
 | Logging / saving defaults | `Options` defaults in `include/cli.hpp` | **yes** |
 
 ---
